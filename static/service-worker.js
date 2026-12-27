@@ -1,4 +1,4 @@
-const CACHE = "canon-v1";
+const CACHE = "canon-v2";
 const ASSETS = [
   "/",
   "/static/style.css",

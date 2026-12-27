@@ -133,7 +133,7 @@ for (const [fmt, arr] of Object.entries(kb.sandbox.POOL)) {
 const kobunSections = extractSections(kb.html, ['quiz']);
 const kobunTables = {
   tb: kb.elements.tb ? kb.elements.tb.innerHTML : '',
-  jtb: kb.elements.jtb ? kb.elements.jtb.innerHTML : ''
+  jbody: kb.elements.jbody ? kb.elements.jbody.innerHTML : ''
 };
 if (!kobunTables.tb && Array.isArray(kb.sandbox.G)) {
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

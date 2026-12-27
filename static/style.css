@@ -121,6 +121,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .ref-sec tr.group td{background:var(--accent-soft);font-weight:700;font-size:.84rem}
 .ref-sec td.name{font-size:1.05rem;font-weight:700;white-space:nowrap}
 .ref-sec td.form{white-space:nowrap}
+.chip-toggle{margin-left:auto;border-style:dashed}
+#jbody.hide-mean td.jmean{cursor:pointer;position:relative;color:transparent;user-select:none}
+#jbody.hide-mean td.jmean *{visibility:hidden}
+#jbody.hide-mean td.jmean::after{content:"クリックで表示";position:absolute;left:10px;top:8px;color:var(--muted);font-size:.82rem;border:1px dashed var(--line);border-radius:6px;padding:2px 8px;background:var(--surface2)}
+#jbody.hide-mean td.jmean.peek{color:inherit;user-select:auto}
+#jbody.hide-mean td.jmean.peek *{visibility:visible}
+#jbody.hide-mean td.jmean.peek::after{display:none}
+.ref-sec .note{color:var(--muted);font-size:.84rem;margin:0 0 12px}
 .cards,.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
 .big{font-size:1.1rem;font-weight:700;color:var(--accent);margin-right:8px}
 .ref-sec .card p{margin:6px 0;font-size:.9rem}

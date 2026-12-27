@@ -35,6 +35,8 @@
     tab: "quiz",
     kobunSec: "all",
     kobunQuery: "",
+    joshiGroup: "all",
+    joshiHideMean: false,
     kanbunSec: "all",
     kanbunQuery: "",
     cleared: {},
@@ -287,8 +289,62 @@
     if (subject === "kobun") {
       const tb = main.querySelector("#tb");
       if (tb && src.tables.tb) tb.innerHTML = src.tables.tb;
-      const jtb = main.querySelector("#jtb");
-      if (jtb && src.tables.jtb) jtb.innerHTML = src.tables.jtb;
+      const jbody = main.querySelector("#jbody");
+      const jHtml = src.tables.jbody || src.tables.jtb;
+      if (jbody && jHtml) {
+        jbody.innerHTML = jHtml;
+        const jchips = main.querySelector("#jchips");
+        const groups = ["格助詞", "接続助詞", "係助詞", "副助詞", "終助詞", "間投助詞"];
+        if (jchips) {
+          jchips.innerHTML =
+            [{ id: "all", label: "すべて" }].concat(groups.map((g) => ({ id: g, label: g }))).map((c) =>
+              `<button type="button" class="chip" data-jg="${esc(c.id)}" aria-pressed="${state.joshiGroup === c.id}">${esc(c.label)}</button>`
+            ).join("") +
+            `<button type="button" class="chip chip-toggle" id="j-hide-mean" aria-pressed="${state.joshiHideMean}">意味を隠す</button>`;
+        }
+        const applyJoshiView = () => {
+          const g = state.joshiGroup;
+          jbody.querySelectorAll("tr[data-jg]").forEach((tr) => {
+            const matchGroup = g === "all" || tr.dataset.jg === g;
+            if (!matchGroup) {
+              tr.hidden = true;
+            } else if (!query) {
+              tr.hidden = false;
+            } else if (tr.classList.contains("group")) {
+              tr.hidden = false;
+            } else {
+              tr.hidden = !(tr.textContent || "").toLowerCase().includes(query);
+            }
+          });
+          jbody.classList.toggle("hide-mean", state.joshiHideMean);
+          if (!state.joshiHideMean) {
+            jbody.querySelectorAll("td.jmean.peek").forEach((td) => td.classList.remove("peek"));
+          }
+        };
+        applyJoshiView();
+        if (jchips) {
+          jchips.querySelectorAll("[data-jg]").forEach((btn) => {
+            btn.onclick = () => {
+              state.joshiGroup = btn.dataset.jg;
+              jchips.querySelectorAll("[data-jg]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.jg === state.joshiGroup)));
+              applyJoshiView();
+            };
+          });
+          const hideBtn = jchips.querySelector("#j-hide-mean");
+          if (hideBtn) {
+            hideBtn.onclick = () => {
+              state.joshiHideMean = !state.joshiHideMean;
+              hideBtn.setAttribute("aria-pressed", String(state.joshiHideMean));
+              applyJoshiView();
+            };
+          }
+        }
+        jbody.addEventListener("click", (ev) => {
+          const td = ev.target.closest("td.jmean");
+          if (!td || !state.joshiHideMean) return;
+          td.classList.toggle("peek");
+        });
+      }
       // Remove original controls that conflict with Canon's top filter
       main.querySelectorAll(".controls, .legend").forEach((el) => { el.style.display = "none"; });
     } else {
@@ -313,6 +369,7 @@
     // Apply search filter to rows and cards
     if (query) {
       main.querySelectorAll(".ref-sec tbody tr:not(.group), .ref-sec .card").forEach((el) => {
+        if (el.closest("#jbody")) return;
         const txt = (el.textContent || "").toLowerCase();
         el.hidden = !txt.includes(query);
       });
