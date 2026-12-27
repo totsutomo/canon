@@ -3,6 +3,7 @@
 
   const DATA = window.CANON_DATA || { meta: {}, kobun: { pool: {}, sections: [], tables: {}, cards: {} }, kanbun: { pool: {}, sections: [], tables: {}, cards: {} } };
   const MNEMONICS = window.CANON_KANBUN_MNEMONICS || { items: [], pairs: [] };
+  const KOBUN_VERBS = window.CANON_KOBUN_CONFUSING_VERBS || { rules: [], groups: [] };
   const RELEASES = window.CANON_RELEASES || [];
 
   const STORE_LOCAL = "canon-local-v1";
@@ -568,6 +569,32 @@
     });
   }
 
+  function buildKobunConfusingVerbsHtml() {
+    const rules = KOBUN_VERBS.rules || [];
+    const groups = KOBUN_VERBS.groups || [];
+    if (!groups.length) return "";
+    return `
+      <div class="kv-wrap" id="kobun-confusing-verbs">
+        <h3>紛らわしい派生動詞まとめ（見る・見ゆ・見す 系）</h3>
+        <p class="sec-lead">語尾が「〜ゆ」「〜す」に変わる派生動詞や、同じ漢字で四段・下二段の両方を持つ動詞の活用と意味の対比。</p>
+        <div class="kv-rules">
+          ${rules.map((r) => `<div class="kv-rule"><b>${esc(r.title)}</b><span>${esc(r.body)}</span></div>`).join("")}
+        </div>
+        <div class="tablebox">
+          <table>
+            <thead><tr><th>語</th><th>活用</th><th>未然・連用・終止・連体・已然・命令</th><th>主な意味</th><th>短文例</th></tr></thead>
+            <tbody>
+              ${groups.map((g) =>
+                `<tr class="group"><td colspan="5">${esc(g.name)}</td></tr>` +
+                g.rows.map((r) => `<tr><td><b>${esc(r.word)}</b></td><td style="white-space:nowrap">${esc(r.conj)}</td><td class="kv-forms">${esc(r.forms)}</td><td>${esc(r.mean)}</td><td class="kv-ex">${esc(r.ex)}</td></tr>`).join("")
+              ).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
   // Reference Tab (Kobun / Kanbun)
   function renderRef(subject) {
     const src = DATA[subject];
@@ -575,10 +602,13 @@
     const query = (subject === "kobun" ? state.kobunQuery : state.kanbunQuery).trim().toLowerCase();
     const title = subject === "kobun" ? "古文まとめ（助動詞・助詞・敬語・和歌・近代文語文）" : "漢文まとめ（再読文字・句法・助字）";
 
-    const extraChips = subject === "kanbun" ? [{ id: "cards", title: "暗唱カード" }, { id: "pairs", title: "ペア対比" }] : [];
+    const extraChips = subject === "kanbun"
+      ? [{ id: "cards", title: "暗唱カード" }, { id: "pairs", title: "ペア対比" }]
+      : [{ id: "confusing_verbs", title: "見ゆ・見す系動詞" }];
     const chips = [{ id: "all", title: "すべて" }].concat(src.sections.map((s) => ({ id: s.id, title: s.title }))).concat(extraChips);
     const isKanbunSpecial = subject === "kanbun" && (secKey === "cards" || secKey === "pairs");
-    const visibleSecs = isKanbunSpecial ? [] : src.sections.filter((s) => secKey === "all" || s.id === secKey);
+    const isKobunVerbsOnly = subject === "kobun" && secKey === "confusing_verbs";
+    const visibleSecs = (isKanbunSpecial || isKobunVerbsOnly) ? [] : src.sections.filter((s) => secKey === "all" || s.id === secKey);
 
     let html = `
       <div class="page-head">
@@ -592,7 +622,7 @@
         ${chips.map((c) => `<button type="button" class="chip" data-sec="${esc(c.id)}" aria-pressed="${secKey === c.id}">${esc(c.title)}</button>`).join("")}
       </div>
       <div id="ref-body">
-        ${visibleSecs.map((s) => `<section class="ref-sec" data-sec-id="${esc(s.id)}">${s.html}</section>`).join("")}
+        ${isKobunVerbsOnly ? `<section class="ref-sec" data-sec-id="confusing_verbs"><h2>見ゆ・見す系 紛らわしい動詞</h2>${buildKobunConfusingVerbsHtml()}</section>` : visibleSecs.map((s) => `<section class="ref-sec" data-sec-id="${esc(s.id)}">${s.html}</section>`).join("")}
       </div>
     `;
     const main = document.getElementById("main-content");
@@ -603,6 +633,10 @@
       if (secKey === "cards") renderKanbunCards(refBody, query);
       else renderKanbunPairs(refBody);
     } else if (subject === "kobun") {
+      const doushiSec = main.querySelector('section[data-sec-id="doushi"]');
+      if (doushiSec && !doushiSec.querySelector("#kobun-confusing-verbs")) {
+        doushiSec.insertAdjacentHTML("beforeend", buildKobunConfusingVerbsHtml());
+      }
       const tb = main.querySelector("#tb");
       if (tb && src.tables.tb) tb.innerHTML = src.tables.tb;
       const jbody = main.querySelector("#jbody");

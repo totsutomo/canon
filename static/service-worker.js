@@ -1,10 +1,11 @@
-const CACHE = "canon-v3";
+const CACHE = "canon-v4";
 const ASSETS = [
   "/",
   "/static/style.css",
   "/static/changelog.js",
   "/static/data/canon_data.js",
   "/static/data/kanbun_mnemonics.js",
+  "/static/data/kobun_confusing_verbs.js",
   "/static/app.js",
   "/manifest.json",
   "/static/icon-192.png",
