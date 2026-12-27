@@ -2,6 +2,7 @@
   "use strict";
 
   const DATA = window.CANON_DATA || { meta: {}, kobun: { pool: {}, sections: [], tables: {}, cards: {} }, kanbun: { pool: {}, sections: [], tables: {}, cards: {} } };
+  const MNEMONICS = window.CANON_KANBUN_MNEMONICS || { items: [], pairs: [] };
   const RELEASES = window.CANON_RELEASES || [];
 
   const STORE_LOCAL = "canon-local-v1";
@@ -27,6 +28,8 @@
     { id: "hito", label: "一橋二次・近代文語文(5問)", subject: "kobun", fmts: ["wajiko"], range: 8, lv: 0, n: 5 },
     { id: "adv", label: "古文和訳・発展(5問)", subject: "kobun", fmts: ["wayaku", "wajiko", "keigo"], range: 0, lv: 2, n: 5 },
     { id: "kanbun", label: "漢文句法・総合(10問)", subject: "kanbun", fmts: null, range: 0, lv: 0, n: 10 },
+    { id: "kanbun_cards", label: "漢文・超短暗唱(10枚)", kind: "mn_cards", n: 10 },
+    { id: "kanbun_pairs", label: "漢文・紛らわしいペア(8組)", kind: "mn_pairs", n: 8 },
     { id: "basic", label: "古文基礎固め(10問)", subject: "kobun", fmts: ["imi", "setsu", "ana", "doushi"], range: 0, lv: 0, n: 10 }
   ];
 
@@ -39,6 +42,16 @@
     joshiHideMean: false,
     kanbunSec: "all",
     kanbunQuery: "",
+    mn: {
+      cat: "all",
+      deck: [],
+      i: 0,
+      flipped: false,
+      lastQuery: "",
+      pairList: [],
+      pi: 0,
+      pairPick: -1
+    },
     cleared: {},
     weak: {},
     stats: null,
@@ -257,6 +270,304 @@
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
+  // Kanbun Mnemonics Helpers (Table Inline + Flashcards + Pair Drill)
+  function getMnemonicMap(sec) {
+    const map = {};
+    (MNEMONICS.items || []).forEach((it) => {
+      if (it.sec === sec) map[it.key] = it;
+    });
+    return map;
+  }
+  function enhanceKanbunTables(main) {
+    [["saiBody", "sai"], ["kuhoBody", "kuho"]].forEach(([tbodyId, sec]) => {
+      const tbody = main.querySelector("#" + tbodyId);
+      if (!tbody) return;
+      const table = tbody.closest("table");
+      const map = getMnemonicMap(sec);
+      if (table) {
+        const headRow = table.querySelector("thead tr");
+        if (headRow && !headRow.querySelector("th.mn-th")) {
+          const th = document.createElement("th");
+          th.className = "mn-th";
+          th.textContent = "超短暗唱例";
+          headRow.appendChild(th);
+        }
+      }
+      tbody.querySelectorAll("tr").forEach((tr) => {
+        if (tr.classList.contains("group") || tr.classList.contains("ex")) {
+          const td = tr.querySelector("td[colspan]");
+          if (td && !td.dataset.mnSpan) {
+            td.colSpan = (parseInt(td.getAttribute("colspan"), 10) || 3) + 1;
+            td.dataset.mnSpan = "1";
+          }
+          return;
+        }
+        if (tr.querySelector("td.mn-cell")) return;
+        const nameCell = tr.querySelector("td.name");
+        const clone = nameCell ? nameCell.cloneNode(true) : null;
+        if (clone) clone.querySelectorAll("button").forEach((b) => b.remove());
+        const key = clone ? clone.textContent.trim() : "";
+        const item = map[key];
+        const td = document.createElement("td");
+        td.className = "mn-cell";
+        if (item) {
+          td.innerHTML = `<div class="mn-inline"><div class="mn-inline-han">${item.han}</div><div class="mn-inline-yomi">${esc(item.yomi)}</div><div class="mn-inline-tr">${esc(item.tr)}</div></div>`;
+        } else {
+          td.innerHTML = `<span style="color:var(--muted);font-size:.8rem">—</span>`;
+        }
+        tr.appendChild(td);
+      });
+    });
+  }
+  function buildMnemonicDeck(cat, query, limit) {
+    const q = (query || "").trim().toLowerCase();
+    let list = (MNEMONICS.items || []).filter((it) => {
+      if (cat === "todo" && state.cleared[it.id]) return false;
+      if (cat !== "all" && cat !== "todo" && it.cat !== cat) return false;
+      if (!q) return true;
+      return (it.plain + " " + it.yomi + " " + it.tr + " " + it.key + " " + it.cat).toLowerCase().includes(q);
+    });
+    if (limit > 0) {
+      const todo = shuffle(list.filter((it) => !state.cleared[it.id]));
+      const done = shuffle(list.filter((it) => state.cleared[it.id]));
+      list = todo.concat(done).slice(0, limit);
+    }
+    return list;
+  }
+  function startMnemonicCards(cat, limit) {
+    state.mn.cat = cat || "all";
+    state.mn.lastQuery = "";
+    state.mn.deck = buildMnemonicDeck(state.mn.cat, "", limit || 0);
+    state.mn.i = 0;
+    state.mn.flipped = false;
+    state.kanbunSec = "cards";
+    state.kanbunQuery = "";
+    switchTab("kanbun");
+  }
+  function startMnemonicPairs(limit) {
+    const all = shuffle(MNEMONICS.pairs || []);
+    state.mn.pairList = limit > 0 ? all.slice(0, limit) : all;
+    state.mn.pi = 0;
+    state.mn.pairPick = -1;
+    state.kanbunSec = "pairs";
+    state.kanbunQuery = "";
+    switchTab("kanbun");
+  }
+  function judgeMnemonicCard(ok) {
+    const deck = state.mn.deck;
+    if (!deck.length) return;
+    const c = deck[state.mn.i];
+    if (!c) return;
+    postAttempt({ id: c.id, subject: "kanbun", fmt: "mnemonic", lv: 1, w: [c.key] }, ok, false);
+    if (!ok && deck.length > 1) {
+      deck.push(c);
+    }
+    state.mn.i = (state.mn.i + 1) % deck.length;
+    state.mn.flipped = false;
+    renderRef("kanbun");
+  }
+  function pickMnemonicPair(choiceIdx) {
+    const p = state.mn.pairList[state.mn.pi];
+    if (!p || state.mn.pairPick !== -1) return;
+    state.mn.pairPick = choiceIdx;
+    const ok = choiceIdx === p.ans;
+    postAttempt({ id: p.id, subject: "kanbun", fmt: "pair", lv: 1, w: p.w || [p.cat] }, ok, false);
+    renderRef("kanbun");
+  }
+  function renderKanbunCards(container, query) {
+    const allItems = MNEMONICS.items || [];
+    const cats = [];
+    allItems.forEach((it) => { if (!cats.includes(it.cat)) cats.push(it.cat); });
+    if (!state.mn.deck.length || state.mn.lastQuery !== query) {
+      state.mn.lastQuery = query;
+      state.mn.deck = buildMnemonicDeck(state.mn.cat, query, 0);
+      state.mn.i = 0;
+      state.mn.flipped = false;
+    }
+    const deck = state.mn.deck;
+    if (state.mn.i >= deck.length) state.mn.i = 0;
+    const cur = deck[state.mn.i];
+    const totalDone = allItems.filter((it) => state.cleared[it.id]).length;
+    const deckDone = deck.filter((it) => state.cleared[it.id]).length;
+
+    const catButtons = [
+      { id: "all", label: `すべて (${allItems.length})` },
+      { id: "todo", label: `未習得 (${allItems.length - totalDone})` }
+    ].concat(cats.map((c) => ({ id: c, label: c })));
+
+    container.innerHTML = `
+      <div class="mn-grid">
+        <div class="card">
+          ${cur ? `
+            <div class="fc-top">
+              <span class="fc-tag">${esc(cur.cat)}</span>
+              <span class="fc-prog">${state.mn.i + 1} / ${deck.length}（このセット習得 ${deckDone} / ${deck.length}・全体 ${totalDone} / ${allItems.length}）</span>
+            </div>
+            <div class="qz-bar"><i style="width:${Math.round(((state.mn.i + 1) / deck.length) * 100)}%"></i></div>
+            <button type="button" class="fc-stage" id="mn-stage">
+              <div class="fc-han">${cur.han}</div>
+              ${state.mn.flipped ? `
+                <div class="fc-back">
+                  <div class="fc-yomi">${esc(cur.yomi)}</div>
+                  <div class="fc-tr">${esc(cur.tr)}</div>
+                  <div class="fc-rule">${esc(cur.key)} — ${esc(cur.rule)}</div>
+                </div>
+              ` : `<div class="fc-hint">タップまたは Space で書き下し・訳を表示</div>`}
+            </button>
+            <div class="fc-actions">
+              <button type="button" class="btn warn" id="mn-ng">まだ（後ろへ回す）<span class="kbd-pill">1</span></button>
+              <button type="button" class="btn ok" id="mn-ok">覚えた<span class="kbd-pill">2</span></button>
+            </div>
+          ` : `<div class="state-box">条件に合う暗唱カードがありません。カテゴリを「すべて」に戻してください。</div>`}
+        </div>
+
+        <div class="card">
+          <div class="fc-top" style="margin-bottom:8px">
+            <h3 style="margin:0">収録フレーズ一覧</h3>
+            <button type="button" class="btn sm ghost" id="mn-shuffle">シャッフル</button>
+          </div>
+          <div class="mn-cats">
+            ${catButtons.map((b) => `<button type="button" class="mini-chip" data-mncat="${esc(b.id)}" aria-pressed="${state.mn.cat === b.id}">${esc(b.label)}</button>`).join("")}
+          </div>
+          <div class="deck-list">
+            ${deck.map((it, idx) => `
+              <button type="button" class="deck-row${idx === state.mn.i ? " current" : ""}" data-mnidx="${idx}">
+                <div>
+                  <div class="deck-han">${esc(it.plain)}</div>
+                  <div class="deck-meta">${esc(it.cat)} / ${esc(it.key)}</div>
+                </div>
+                <span class="status-pill ${state.cleared[it.id] ? "done" : "todo"}">${state.cleared[it.id] ? "習得" : "未習得"}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+
+    const stage = container.querySelector("#mn-stage");
+    if (stage) stage.onclick = () => { state.mn.flipped = !state.mn.flipped; renderRef("kanbun"); };
+    const ngBtn = container.querySelector("#mn-ng");
+    if (ngBtn) ngBtn.onclick = () => judgeMnemonicCard(false);
+    const okBtn = container.querySelector("#mn-ok");
+    if (okBtn) okBtn.onclick = () => judgeMnemonicCard(true);
+    const shuf = container.querySelector("#mn-shuffle");
+    if (shuf) shuf.onclick = () => {
+      state.mn.deck = shuffle(state.mn.deck);
+      state.mn.i = 0;
+      state.mn.flipped = false;
+      renderRef("kanbun");
+    };
+    container.querySelectorAll("[data-mncat]").forEach((b) => {
+      b.onclick = () => {
+        state.mn.cat = b.dataset.mncat;
+        state.mn.deck = buildMnemonicDeck(state.mn.cat, state.kanbunQuery, 0);
+        state.mn.i = 0;
+        state.mn.flipped = false;
+        renderRef("kanbun");
+      };
+    });
+    container.querySelectorAll("[data-mnidx]").forEach((b) => {
+      b.onclick = () => {
+        state.mn.i = parseInt(b.dataset.mnidx, 10) || 0;
+        state.mn.flipped = false;
+        renderRef("kanbun");
+      };
+    });
+  }
+  function renderKanbunPairs(container) {
+    if (!state.mn.pairList.length) {
+      state.mn.pairList = (MNEMONICS.pairs || []).slice();
+      state.mn.pi = 0;
+      state.mn.pairPick = -1;
+    }
+    const list = state.mn.pairList;
+    if (state.mn.pi >= list.length) state.mn.pi = 0;
+    const p = list[state.mn.pi];
+    const picked = state.mn.pairPick;
+    const answered = picked !== -1;
+
+    container.innerHTML = `
+      <div class="mn-grid">
+        <div class="card">
+          ${p ? `
+            <div class="fc-top">
+              <span class="fc-tag pair">${esc(p.cat)}</span>
+              <span class="fc-prog">${state.mn.pi + 1} / ${list.length} 組</span>
+            </div>
+            <div class="qz-bar"><i style="width:${Math.round(((state.mn.pi + 1) / list.length) * 100)}%"></i></div>
+            <div class="pair-prompt">${esc(p.prompt)}</div>
+            <div class="pair-grid">
+              ${p.opts.map((o, idx) => {
+                let cls = "pair-card";
+                if (answered) {
+                  if (idx === p.ans) cls += " correct";
+                  else if (idx === picked) cls += " wrong";
+                }
+                return `
+                  <button type="button" class="${cls}" data-popt="${idx}" ${answered ? "disabled" : ""}>
+                    <span class="pair-num">キー ${idx + 1}</span>
+                    <div class="pair-han">${o.han}</div>
+                    ${answered ? `<div class="pair-meta"><b>${esc(o.yomi)}</b><br>${esc(o.tr)}</div>` : ""}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+            ${answered ? `
+              <div class="pair-explain">
+                <b>${picked === p.ans ? "正解" : "不正解"}</b>: ${esc(p.exp)}
+              </div>
+              <div style="margin-top:14px;display:flex;justify-content:flex-end">
+                <button type="button" class="btn primary" id="pair-next">次のペアへ <span class="kbd-pill">Enter</span></button>
+              </div>
+            ` : ""}
+          ` : `<div class="state-box">ペアデータがありません。</div>`}
+        </div>
+
+        <div class="card">
+          <div class="fc-top" style="margin-bottom:8px">
+            <h3 style="margin:0">紛らわしいペア一覧 (${list.length}組)</h3>
+            <button type="button" class="btn sm ghost" id="pair-shuffle">シャッフル</button>
+          </div>
+          <div class="deck-list">
+            ${list.map((it, idx) => `
+              <button type="button" class="deck-row${idx === state.mn.pi ? " current" : ""}" data-pidx="${idx}">
+                <div>
+                  <div class="deck-han">${esc(it.opts[0].plain)} vs ${esc(it.opts[1].plain)}</div>
+                  <div class="deck-meta">${esc(it.cat)}</div>
+                </div>
+                <span class="status-pill ${state.cleared[it.id] ? "done" : "todo"}">${state.cleared[it.id] ? "正解済" : "未"}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll("[data-popt]").forEach((b) => {
+      b.onclick = () => pickMnemonicPair(parseInt(b.dataset.popt, 10));
+    });
+    const nextBtn = container.querySelector("#pair-next");
+    if (nextBtn) nextBtn.onclick = () => {
+      state.mn.pi = (state.mn.pi + 1) % list.length;
+      state.mn.pairPick = -1;
+      renderRef("kanbun");
+    };
+    const shuf = container.querySelector("#pair-shuffle");
+    if (shuf) shuf.onclick = () => {
+      state.mn.pairList = shuffle(MNEMONICS.pairs || []);
+      state.mn.pi = 0;
+      state.mn.pairPick = -1;
+      renderRef("kanbun");
+    };
+    container.querySelectorAll("[data-pidx]").forEach((b) => {
+      b.onclick = () => {
+        state.mn.pi = parseInt(b.dataset.pidx, 10) || 0;
+        state.mn.pairPick = -1;
+        renderRef("kanbun");
+      };
+    });
+  }
+
   // Reference Tab (Kobun / Kanbun)
   function renderRef(subject) {
     const src = DATA[subject];
@@ -264,8 +575,10 @@
     const query = (subject === "kobun" ? state.kobunQuery : state.kanbunQuery).trim().toLowerCase();
     const title = subject === "kobun" ? "古文まとめ（助動詞・助詞・敬語・和歌・近代文語文）" : "漢文まとめ（再読文字・句法・助字）";
 
-    const chips = [{ id: "all", title: "すべて" }].concat(src.sections.map((s) => ({ id: s.id, title: s.title })));
-    const visibleSecs = src.sections.filter((s) => secKey === "all" || s.id === secKey);
+    const extraChips = subject === "kanbun" ? [{ id: "cards", title: "暗唱カード" }, { id: "pairs", title: "ペア対比" }] : [];
+    const chips = [{ id: "all", title: "すべて" }].concat(src.sections.map((s) => ({ id: s.id, title: s.title }))).concat(extraChips);
+    const isKanbunSpecial = subject === "kanbun" && (secKey === "cards" || secKey === "pairs");
+    const visibleSecs = isKanbunSpecial ? [] : src.sections.filter((s) => secKey === "all" || s.id === secKey);
 
     let html = `
       <div class="page-head">
@@ -285,8 +598,11 @@
     const main = document.getElementById("main-content");
     main.innerHTML = html;
 
-    // Hydrate dynamically populated tables from original HTML
-    if (subject === "kobun") {
+    if (isKanbunSpecial) {
+      const refBody = main.querySelector("#ref-body");
+      if (secKey === "cards") renderKanbunCards(refBody, query);
+      else renderKanbunPairs(refBody);
+    } else if (subject === "kobun") {
       const tb = main.querySelector("#tb");
       if (tb && src.tables.tb) tb.innerHTML = src.tables.tb;
       const jbody = main.querySelector("#jbody");
@@ -352,6 +668,7 @@
         const el = main.querySelector("#" + id);
         if (el) el.innerHTML = inner;
       });
+      enhanceKanbunTables(main);
       main.querySelectorAll(".controls, #kchips").forEach((el) => { el.style.display = "none"; });
       main.querySelectorAll(".ref-sec tbody").forEach((tbody) => {
         tbody.addEventListener("click", (ev) => {
@@ -549,6 +866,8 @@
       b.onclick = () => {
         const p = PRESETS.find((x) => x.id === b.dataset.preset);
         if (!p) return;
+        if (p.kind === "mn_cards") { startMnemonicCards("all", p.n || 10); return; }
+        if (p.kind === "mn_pairs") { startMnemonicPairs(p.n || 8); return; }
         const fmts = p.fmts || Object.keys(DATA[p.subject].pool);
         startQuiz(drawEntries(p.subject, fmts, p.range, p.lv, p.n), "preset");
       };
@@ -925,8 +1244,10 @@
       [",", "設定を開く"],
       ["?", "このショートカット一覧を開く"],
       ["Esc", "モーダルを閉じる / クイズを中断"],
-      ["1〜4", "選択肢を選んで回答（クイズ中）"],
+      ["1〜4", "選択肢を選んで回答（クイズ中・ペア対比）"],
       ["0", "「わからない」を選択（クイズ中）"],
+      ["Space", "暗唱カードをめくる（漢文・暗唱カード）"],
+      ["1 / 2", "まだ / 覚えた（漢文・暗唱カード）"],
       ["Enter", "次へ進む / 訳例を表示"]
     ];
     openModal("キーボードショートカット", `
@@ -1032,6 +1353,28 @@
       const si = document.getElementById("ref-search");
       if (si) si.focus();
       return;
+    }
+
+    // Kanbun Mnemonics shortcuts
+    if (state.tab === "kanbun" && state.kanbunSec === "cards") {
+      if (ev.code === "Space") {
+        ev.preventDefault();
+        state.mn.flipped = !state.mn.flipped;
+        renderRef("kanbun");
+        return;
+      }
+      if (ev.code === "Digit1") { judgeMnemonicCard(false); return; }
+      if (ev.code === "Digit2") { judgeMnemonicCard(true); return; }
+    }
+    if (state.tab === "kanbun" && state.kanbunSec === "pairs") {
+      if (state.mn.pairPick === -1) {
+        if (ev.code === "Digit1") { pickMnemonicPair(0); return; }
+        if (ev.code === "Digit2") { pickMnemonicPair(1); return; }
+      } else if (ev.key === "Enter") {
+        const nb = document.getElementById("pair-next");
+        if (nb) nb.click();
+        return;
+      }
     }
 
     // Quiz play shortcuts

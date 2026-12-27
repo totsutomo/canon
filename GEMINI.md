@@ -5,8 +5,12 @@
 ## 構成
 - バックエンド: FastAPI (`main.py`, `database.py`)
 - DB: 環境変数 `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` があれば Turso (`libsql`)、未設定ならローカル `data.db` (SQLite)
-- フロントエンド: `static/index.html`, `static/style.css`, `static/app.js`, `static/changelog.js`, `static/data/*.js`
+- フロントエンド: `static/index.html`, `static/style.css`, `static/app.js`, `static/changelog.js`, `static/data/*.js`（`kanbun_mnemonics.js` は再抽出から独立管理）
 - デプロイ: Vercel (東京リージョン `hnd1`, `vercel.json`)
+
+## エンティティ×表示画面台帳
+- 漢文超短暗唱例文（再読文字9件＋句法87件、`static/data/kanbun_mnemonics.js`）: 漢文タブ（再読文字・句法一覧表の「超短暗唱例」列 / 暗唱カード）、クイズタブ（1クリックプリセット）
+- 漢文ペア対比（14組、`static/data/kanbun_mnemonics.js`）: 漢文タブ（ペア対比）、クイズタブ（1クリックプリセット）
 
 ## ローカル起動
 ```powershell
