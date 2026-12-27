@@ -19,9 +19,9 @@ window.CANON_KANBUN_MNEMONICS = {
     { id: "kanbun:mn:ku:2", sec: "kuho", key: "無〜・莫〜・亡〜", cat: "否定", han: '<mark class="hl">無</mark>金', plain: "無金", yomi: "金無し", tr: "お金がない", rule: "無＋名詞 ＝ 〜がない（存在の否定）" },
     { id: "kanbun:mn:ku:3", sec: "kuho", key: "未〜", cat: "否定", han: '<mark class="hl">未</mark>来', plain: "未来", yomi: "未だ来たらず", tr: "まだ来ていない", rule: "未＋動詞 ＝ まだ〜ない（再読文字）" },
     { id: "kanbun:mn:ku:4", sec: "kuho", key: "不能〜・不得〜", cat: "否定", han: '<mark class="hl">不能</mark>飛', plain: "不能飛", yomi: "飛ぶこと能はず", tr: "飛ぶことができない", rule: "不能＋動詞 ＝ 〜できない（不可能）" },
-    { id: "kanbun:mn:ku:5", sec: "kuho", key: "不敢〜", cat: "否定", han: '<mark class="hl">不敢</mark>食', plain: "不敢食", yomi: "敢へて食はず", tr: "思い切って食べない（とても食べられない）", rule: "不敢＋動詞 ＝ 思い切って〜しない" },
+    { id: "kanbun:mn:ku:5", sec: "kuho", key: "不敢〜", cat: "否定", han: '<mark class="hl">不敢</mark>食', plain: "不敢食", yomi: "敢へて食はず", tr: "決して食べない（進んで食べようとはしない）", rule: "不敢＋動詞 ＝ 決して〜しない（進んで〜しようとはしない）" },
     { id: "kanbun:mn:ku:6", sec: "kuho", key: "不復〜", cat: "否定", han: '<mark class="hl">不復</mark>来', plain: "不復来", yomi: "復た来たらず", tr: "二度と来ない", rule: "不復＋動詞 ＝ 二度と〜ない" },
-    { id: "kanbun:mn:ku:7", sec: "kuho", key: "不可勝〜", cat: "否定", han: '<mark class="hl">不可勝</mark>数', plain: "不可勝数", yomi: "数ふるに勝ふべからず", tr: "数えきれない", rule: "不可勝＋動詞 ＝ 〜しきれない" },
+    { id: "kanbun:mn:ku:7", sec: "kuho", key: "不可勝〜", cat: "否定", han: '<mark class="hl">不可勝</mark>数', plain: "不可勝数", yomi: "勝げて数ふべからず", tr: "数えきれない", rule: "不可勝＋動詞 ＝ 勝げて〜べからず（〜しきれないほど多い）" },
     { id: "kanbun:mn:ku:8", sec: "kuho", key: "無A無B", cat: "否定", han: '<mark class="hl">無</mark>昼<mark class="hl">無</mark>夜', plain: "無昼無夜", yomi: "昼と無く夜と無く", tr: "昼も夜もなく（ずっと）", rule: "無A無B ＝ AもBもなく" },
 
     // === 部分否定・全部否定 (4) ===
@@ -63,7 +63,7 @@ window.CANON_KANBUN_MNEMONICS = {
     // === 反語 (11) ===
     { id: "kanbun:mn:ku:37", sec: "kuho", key: "豈〜乎", cat: "反語", han: '<mark class="hl">豈</mark>忘君<mark class="hl">乎</mark>', plain: "豈忘君乎", yomi: "豈に君を忘れんや", tr: "どうして君を忘れようか（忘れない）", rule: "豈〜乎 ＝ どうして〜か、いや〜ない" },
     { id: "kanbun:mn:ku:38", sec: "kuho", key: "安〜乎・焉〜哉", cat: "反語", han: '<mark class="hl">安</mark>知之<mark class="hl">乎</mark>', plain: "安知之乎", yomi: "安くんぞ之を知らんや", tr: "どうしてそれを知ろうか（知らない）", rule: "安〜乎 ＝ どうして〜か、いや〜ない" },
-    { id: "kanbun:mn:ku:39", sec: "kuho", key: "何以〜乎・何為〜乎", cat: "反語", han: '<mark class="hl">何以</mark>恐<mark class="hl">乎</mark>', plain: "何以恐乎", yomi: "何を以てか恐れむや", tr: "どうして恐れようか（恐れない）", rule: "何以〜乎 ＝ どうして〜か、いや〜ない" },
+    { id: "kanbun:mn:ku:39", sec: "kuho", key: "何以〜乎・何為〜乎", cat: "反語", han: '<mark class="hl">何以</mark>恐<mark class="hl">乎</mark>', plain: "何以恐乎", yomi: "何を以てか恐れんや", tr: "どうして恐れようか（恐れない）", rule: "何以〜乎 ＝ どうして〜か、いや〜ない" },
     { id: "kanbun:mn:ku:40", sec: "kuho", key: "誰〜・孰〜(否定を伴う)", cat: "反語", han: '<mark class="hl">誰</mark>不愛猫', plain: "誰不愛猫", yomi: "誰か猫を愛せざらん", tr: "誰が猫を愛さないだろうか（みんな愛する）", rule: "誰不〜 ＝ 誰が〜ないだろうか（みんな〜する）" },
     { id: "kanbun:mn:ku:41", sec: "kuho", key: "如〜何・奈〜何", cat: "反語", han: '<mark class="hl">如</mark>雨<mark class="hl">何</mark>', plain: "如雨何", yomi: "雨を如何せん", tr: "雨をどうしようか（どうにもならない）", rule: "如A何 ＝ Aをどうしようか（どうにもならない）" },
     { id: "kanbun:mn:ku:42", sec: "kuho", key: "何必〜", cat: "反語", han: '<mark class="hl">何必</mark>急', plain: "何必急", yomi: "何ぞ必ずしも急がん", tr: "どうして急ぐ必要があろうか（急がなくてよい）", rule: "何必〜 ＝ どうして必ずしも〜か（〜しなくてよい）" },
@@ -92,7 +92,7 @@ window.CANON_KANBUN_MNEMONICS = {
     { id: "kanbun:mn:ku:59", sec: "kuho", key: "標識のない受身", cat: "受身", han: '盗金', plain: "盗金", yomi: "金を盗まる", tr: "お金を盗まれる", rule: "標識なしでも主語が被害者なら受身に読む" },
 
     // === 仮定・逆接 (7) ===
-    { id: "kanbun:mn:ku:60", sec: "kuho", key: "如〜・若〜", cat: "仮定・逆接", han: '<mark class="hl">若</mark>晴則行', plain: "若晴則行", yomi: "若し晴れば則ち行かん", tr: "もし晴れたら行こう", rule: "若＋条件 ＝ もし〜ならば" },
+    { id: "kanbun:mn:ku:60", sec: "kuho", key: "如〜・若〜", cat: "仮定・逆接", han: '<mark class="hl">若</mark>勝則笑', plain: "若勝則笑", yomi: "若し勝たば則ち笑はん", tr: "もし勝ったら笑おう", rule: "若＋未然形ば ＝ もし〜ならば" },
     { id: "kanbun:mn:ku:61", sec: "kuho", key: "苟〜", cat: "仮定・逆接", han: '<mark class="hl">苟</mark>学則勝', plain: "苟学則勝", yomi: "苟も学ばば則ち勝たん", tr: "かりそめにも勉強すれば勝つ", rule: "苟〜 ＝ かりそめにも〜すれば" },
     { id: "kanbun:mn:ku:62", sec: "kuho", key: "A則B", cat: "仮定・逆接", han: '春来<mark class="hl">則</mark>花開', plain: "春来則花開", yomi: "春来たれば則ち花開く", tr: "春が来ると花が咲く", rule: "A則B ＝ AすればBする" },
     { id: "kanbun:mn:ku:63", sec: "kuho", key: "然則〜", cat: "仮定・逆接", han: '<mark class="hl">然則</mark>休', plain: "然則休", yomi: "然らば則ち休め", tr: "そうであるなら休みなさい", rule: "然則 ＝ そうであるならば" },
@@ -109,7 +109,7 @@ window.CANON_KANBUN_MNEMONICS = {
     { id: "kanbun:mn:ku:72", sec: "kuho", key: "寧A無B・寧A勿B", cat: "比較・選択", han: '<mark class="hl">寧</mark>貧<mark class="hl">無</mark>嘘', plain: "寧貧無嘘", yomi: "寧ろ貧しくとも嘘無かれ", tr: "たとえ貧しくても嘘はつくな", rule: "寧A無B ＝ たとえAでもBするな" },
     { id: "kanbun:mn:ku:73", sec: "kuho", key: "寧A乎、寧B乎", cat: "比較・選択", han: '<mark class="hl">寧</mark>食<mark class="hl">乎</mark>、<mark class="hl">寧</mark>寝<mark class="hl">乎</mark>', plain: "寧食乎、寧寝乎", yomi: "寧ろ食はんか、寧ろ寝ねんか", tr: "食べようか、それとも寝ようか", rule: "寧A乎、寧B乎 ＝ Aしようか、それともBしようか" },
     { id: "kanbun:mn:ku:74", sec: "kuho", key: "与其B、豈若A乎", cat: "比較・選択", han: '<mark class="hl">与其</mark>待、<mark class="hl">豈若</mark>行<mark class="hl">乎</mark>', plain: "与其待、豈若行乎", yomi: "待たんよりは、豈に行くに若かんや", tr: "待つより行く方がずっといい", rule: "与其B、豈若A乎 ＝ BよりAの方がはるかによい" },
-    { id: "kanbun:mn:ku:75", sec: "kuho", key: "B孰与A・与其B、孰与A", cat: "比較・選択", han: '茶<mark class="hl">孰与</mark>水', plain: "茶孰与水", yomi: "茶と水と孰与ぞ", tr: "お茶と水ではどちらがよいか", rule: "B孰与A ＝ BとAではどちらが勝るか" },
+    { id: "kanbun:mn:ku:75", sec: "kuho", key: "B孰与A・与其B、孰与A", cat: "比較・選択", han: '茶<mark class="hl">孰与</mark>水', plain: "茶孰与水", yomi: "茶は水に孰与ぞ", tr: "お茶と水ではどちらがよいか", rule: "B孰与A ＝ BはAにいづれぞ（BとAではどちらが勝るか）" },
     { id: "kanbun:mn:ku:76", sec: "kuho", key: "A如B・A若B", cat: "比較・選択", han: '時<mark class="hl">如</mark>矢', plain: "時如矢", yomi: "時は矢のごとし", tr: "時間は矢のようだ", rule: "A如B ＝ AはBのようだ（比況）" },
 
     // === 限定・抑揚・累加 (7) ===
@@ -118,8 +118,8 @@ window.CANON_KANBUN_MNEMONICS = {
     { id: "kanbun:mn:ku:79", sec: "kuho", key: "非〜不〜", cat: "限定・抑揚・累加", han: '<mark class="hl">非</mark>夏<mark class="hl">不</mark>泳', plain: "非夏不泳", yomi: "夏にあらざれば泳がず", tr: "夏でなければ泳がない（夏だけ泳ぐ）", rule: "非A不B ＝ AでなければBしない（Aだけ）" },
     { id: "kanbun:mn:ku:80", sec: "kuho", key: "A且B、況C乎", cat: "限定・抑揚・累加", han: '犬<mark class="hl">且</mark>知、<mark class="hl">況</mark>人<mark class="hl">乎</mark>', plain: "犬且知、況人乎", yomi: "犬すら且つ知る、況んや人をや", tr: "犬でさえ知っている、まして人間はなおさらだ", rule: "A且B、況C乎 ＝ AでさえBだ、ましてCはなおさら" },
     { id: "kanbun:mn:ku:81", sec: "kuho", key: "A且B、安C乎", cat: "限定・抑揚・累加", han: '歩<mark class="hl">且</mark>疲、<mark class="hl">安</mark>能走<mark class="hl">乎</mark>', plain: "歩且疲、安能走乎", yomi: "歩くすら且つ疲る、安くんぞ能く走らんや", tr: "歩くことさえ疲れるのに、どうして走れようか", rule: "A且B、安C乎 ＝ AでさえBなのに、どうしてCできようか" },
-    { id: "kanbun:mn:ku:82", sec: "kuho", key: "不唯A、B・非徒A、B", cat: "限定・抑揚・累加", han: '<mark class="hl">不唯</mark>旨、亦安', plain: "不唯旨、亦安", yomi: "唯だ旨きのみならず、亦た安し", tr: "美味しいだけでなく、安い", rule: "不唯A、亦B ＝ AだけでなくBも（累加）" },
-    { id: "kanbun:mn:ku:83", sec: "kuho", key: "豈唯A哉・何独A哉", cat: "限定・抑揚・累加", han: '<mark class="hl">豈唯</mark>君<mark class="hl">哉</mark>', plain: "豈唯君哉", yomi: "豈に唯だ君のみならんや", tr: "どうして君だけだろうか（みんなそうだ）", rule: "豈唯A哉 ＝ どうしてAだけだろうか" },
+    { id: "kanbun:mn:ku:82", sec: "kuho", key: "不唯A、B・非徒A、B", cat: "限定・抑揚・累加", han: '<mark class="hl">不唯</mark>旨、亦美', plain: "不唯旨、亦美", yomi: "唯だに旨きのみならず、亦た美し", tr: "美味しいだけでなく、美しい", rule: "不唯A、亦B ＝ ただにAのみならず、B（AだけでなくBも）" },
+    { id: "kanbun:mn:ku:83", sec: "kuho", key: "豈唯A哉・何独A哉", cat: "限定・抑揚・累加", han: '<mark class="hl">豈唯</mark>君<mark class="hl">哉</mark>', plain: "豈唯君哉", yomi: "豈に唯だに君のみならんや", tr: "どうして君だけだろうか（みんなそうだ）", rule: "豈唯A哉 ＝ あにただにAのみならんや（どうしてAだけだろうか）" },
 
     // === 願望 (3) ===
     { id: "kanbun:mn:ku:84", sec: "kuho", key: "願〜・請〜・冀〜", cat: "願望", han: '<mark class="hl">願</mark>聞名', plain: "願聞名", yomi: "願はくは名を聞かん", tr: "どうか名前を聞かせてほしい", rule: "願＋動詞 ＝ どうか〜してほしい" },
@@ -158,7 +158,7 @@ window.CANON_KANBUN_MNEMONICS = {
       prompt: "「どうして食べないことがあろうか（絶対食べる）」はどっち？",
       ans: 1,
       opts: [
-        { han: '<mark class="hl">不敢</mark>食', plain: "不敢食", yomi: "敢へて食はず", tr: "思い切って食べない（とても食べられない）" },
+        { han: '<mark class="hl">不敢</mark>食', plain: "不敢食", yomi: "敢へて食はず", tr: "決して食べない（進んで食べようとはしない）" },
         { han: '<mark class="hl">敢不</mark>食<mark class="hl">乎</mark>', plain: "敢不食乎", yomi: "敢へて食はざらんや", tr: "どうして食べないことがあろうか（絶対食べる）" }
       ],
       exp: "「不敢」は普通の否定。「敢不〜乎」は語順が逆で反語になり、意味が正反対（絶対〜する）になる。",
@@ -275,11 +275,11 @@ window.CANON_KANBUN_MNEMONICS = {
     {
       id: "kanbun:pair:12",
       cat: "抑揚 vs 累加",
-      prompt: "「美味しいだけでなく、安い（累加）」はどっち？",
+      prompt: "「美味しいだけでなく、美しい（累加）」はどっち？",
       ans: 1,
       opts: [
         { han: '犬<mark class="hl">且</mark>知、<mark class="hl">況</mark>人<mark class="hl">乎</mark>', plain: "犬且知、況人乎", yomi: "犬すら且つ知る、況んや人をや", tr: "犬でさえ知っている、まして人間はなおさらだ（抑揚）" },
-        { han: '<mark class="hl">不唯</mark>旨、亦安', plain: "不唯旨、亦安", yomi: "唯だ旨きのみならず、亦た安し", tr: "美味しいだけでなく、安い（累加）" }
+        { han: '<mark class="hl">不唯</mark>旨、亦美', plain: "不唯旨、亦美", yomi: "唯だに旨きのみならず、亦た美し", tr: "美味しいだけでなく、美しい（累加）" }
       ],
       exp: "「且〜況乎」は「〜でさえ、まして…」の抑揚。「不唯A、亦B」は「AだけでなくBも」の累加。",
       w: ["抑揚", "累加"]
