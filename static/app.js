@@ -44,7 +44,8 @@
     kanbunSec: "all",
     kanbunQuery: "",
     mn: {
-      cat: "all",
+      cats: [],
+      todoOnly: false,
       deck: [],
       i: 0,
       flipped: false,
@@ -320,11 +321,12 @@
       });
     });
   }
-  function buildMnemonicDeck(cat, query, limit) {
+  function buildMnemonicDeck(cats, todoOnly, query, limit) {
     const q = (query || "").trim().toLowerCase();
+    const sel = Array.isArray(cats) ? cats : [];
     let list = (MNEMONICS.items || []).filter((it) => {
-      if (cat === "todo" && state.cleared[it.id]) return false;
-      if (cat !== "all" && cat !== "todo" && it.cat !== cat) return false;
+      if (todoOnly && state.cleared[it.id]) return false;
+      if (sel.length && !sel.includes(it.cat)) return false;
       if (!q) return true;
       return (it.plain + " " + it.yomi + " " + it.tr + " " + it.key + " " + it.cat).toLowerCase().includes(q);
     });
@@ -335,10 +337,11 @@
     }
     return list;
   }
-  function startMnemonicCards(cat, limit) {
-    state.mn.cat = cat || "all";
+  function startMnemonicCards(cats, limit) {
+    state.mn.cats = Array.isArray(cats) ? cats.slice() : [];
+    state.mn.todoOnly = false;
     state.mn.lastQuery = "";
-    state.mn.deck = buildMnemonicDeck(state.mn.cat, "", limit || 0);
+    state.mn.deck = buildMnemonicDeck(state.mn.cats, state.mn.todoOnly, "", limit || 0);
     state.mn.i = 0;
     state.mn.flipped = false;
     state.kanbunSec = "cards";
@@ -381,7 +384,7 @@
     allItems.forEach((it) => { if (!cats.includes(it.cat)) cats.push(it.cat); });
     if (!state.mn.deck.length || state.mn.lastQuery !== query) {
       state.mn.lastQuery = query;
-      state.mn.deck = buildMnemonicDeck(state.mn.cat, query, 0);
+      state.mn.deck = buildMnemonicDeck(state.mn.cats, state.mn.todoOnly, query, 0);
       state.mn.i = 0;
       state.mn.flipped = false;
     }
@@ -390,11 +393,8 @@
     const cur = deck[state.mn.i];
     const totalDone = allItems.filter((it) => state.cleared[it.id]).length;
     const deckDone = deck.filter((it) => state.cleared[it.id]).length;
-
-    const catButtons = [
-      { id: "all", label: `すべて (${allItems.length})` },
-      { id: "todo", label: `未習得 (${allItems.length - totalDone})` }
-    ].concat(cats.map((c) => ({ id: c, label: c })));
+    const selCats = state.mn.cats || [];
+    const isAll = selCats.length === 0 && !state.mn.todoOnly;
 
     container.innerHTML = `
       <div class="mn-grid">
@@ -419,16 +419,18 @@
               <button type="button" class="btn warn" id="mn-ng">まだ（後ろへ回す）<span class="kbd-pill">1</span></button>
               <button type="button" class="btn ok" id="mn-ok">覚えた<span class="kbd-pill">2</span></button>
             </div>
-          ` : `<div class="state-box">条件に合う暗唱カードがありません。カテゴリを「すべて」に戻してください。</div>`}
+          ` : `<div class="state-box">条件に合う暗唱カードがありません。フィルタを解除してください。</div>`}
         </div>
 
         <div class="card">
           <div class="fc-top" style="margin-bottom:8px">
-            <h3 style="margin:0">収録フレーズ一覧</h3>
+            <h3 style="margin:0">収録フレーズ一覧（複数選択可）</h3>
             <button type="button" class="btn sm ghost" id="mn-shuffle">シャッフル</button>
           </div>
           <div class="mn-cats">
-            ${catButtons.map((b) => `<button type="button" class="mini-chip" data-mncat="${esc(b.id)}" aria-pressed="${state.mn.cat === b.id}">${esc(b.label)}</button>`).join("")}
+            <button type="button" class="mini-chip" data-mnall="1" aria-pressed="${isAll}">すべて (${allItems.length})</button>
+            <button type="button" class="mini-chip" data-mntodo="1" aria-pressed="${state.mn.todoOnly}">未習得のみ (${allItems.length - totalDone})</button>
+            ${cats.map((c) => `<button type="button" class="mini-chip" data-mncat="${esc(c)}" aria-pressed="${selCats.includes(c)}">${esc(c)}</button>`).join("")}
           </div>
           <div class="deck-list">
             ${deck.map((it, idx) => `
@@ -458,13 +460,30 @@
       state.mn.flipped = false;
       renderRef("kanbun");
     };
+    const rebuildCards = () => {
+      state.mn.deck = buildMnemonicDeck(state.mn.cats, state.mn.todoOnly, state.kanbunQuery, 0);
+      state.mn.i = 0;
+      state.mn.flipped = false;
+      renderRef("kanbun");
+    };
+    const allBtn = container.querySelector("[data-mnall]");
+    if (allBtn) allBtn.onclick = () => {
+      state.mn.cats = [];
+      state.mn.todoOnly = false;
+      rebuildCards();
+    };
+    const todoBtn = container.querySelector("[data-mntodo]");
+    if (todoBtn) todoBtn.onclick = () => {
+      state.mn.todoOnly = !state.mn.todoOnly;
+      rebuildCards();
+    };
     container.querySelectorAll("[data-mncat]").forEach((b) => {
       b.onclick = () => {
-        state.mn.cat = b.dataset.mncat;
-        state.mn.deck = buildMnemonicDeck(state.mn.cat, state.kanbunQuery, 0);
-        state.mn.i = 0;
-        state.mn.flipped = false;
-        renderRef("kanbun");
+        const c = b.dataset.mncat;
+        const idx = state.mn.cats.indexOf(c);
+        if (idx >= 0) state.mn.cats.splice(idx, 1);
+        else state.mn.cats.push(c);
+        rebuildCards();
       };
     });
     container.querySelectorAll("[data-mnidx]").forEach((b) => {
@@ -900,7 +919,7 @@
       b.onclick = () => {
         const p = PRESETS.find((x) => x.id === b.dataset.preset);
         if (!p) return;
-        if (p.kind === "mn_cards") { startMnemonicCards("all", p.n || 10); return; }
+        if (p.kind === "mn_cards") { startMnemonicCards([], p.n || 10); return; }
         if (p.kind === "mn_pairs") { startMnemonicPairs(p.n || 8); return; }
         const fmts = p.fmts || Object.keys(DATA[p.subject].pool);
         startQuiz(drawEntries(p.subject, fmts, p.range, p.lv, p.n), "preset");
