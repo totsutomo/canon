@@ -334,6 +334,8 @@
       const todo = shuffle(list.filter((it) => !state.cleared[it.id]));
       const done = shuffle(list.filter((it) => state.cleared[it.id]));
       list = todo.concat(done).slice(0, limit);
+    } else {
+      list = shuffle(list);
     }
     return list;
   }
@@ -496,7 +498,7 @@
   }
   function renderKanbunPairs(container) {
     if (!state.mn.pairList.length) {
-      state.mn.pairList = (MNEMONICS.pairs || []).slice();
+      state.mn.pairList = shuffle(MNEMONICS.pairs || []);
       state.mn.pi = 0;
       state.mn.pairPick = -1;
     }
