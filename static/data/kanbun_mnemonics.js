@@ -45,7 +45,7 @@ window.CANON_KANBUN_MNEMONICS = {
 
     // === 禁止 (3) ===
     { id: "kanbun:mn:ku:24", sec: "kuho", key: "勿〜・毋〜・無〜・莫〜", cat: "禁止", han: '<mark class="hl">勿</mark>忘', plain: "勿忘", yomi: "忘るる勿れ", tr: "忘れてはいけない", rule: "勿＋動詞 ＝ 〜するな（禁止）" },
-    { id: "kanbun:mn:ku:25", sec: "kuho", key: "無敢〜・勿敢〜", cat: "禁止", han: '<mark class="hl">勿敢</mark>遅', plain: "勿敢遅", yomi: "敢へて遅るる勿れ", tr: "決して遅れてはならない", rule: "勿敢＋動詞 ＝ 決して〜するな（強い禁止）" },
+    { id: "kanbun:mn:ku:25", sec: "kuho", key: "無敢〜・勿敢〜", cat: "禁止", han: '<mark class="hl">勿敢</mark>言', plain: "勿敢言", yomi: "敢へて言ふこと勿れ", tr: "決して言ってはならない", rule: "勿敢＋動詞 ＝ 決して〜するな（強い禁止）" },
     { id: "kanbun:mn:ku:26", sec: "kuho", key: "不可〜", cat: "禁止", han: '<mark class="hl">不可</mark>入', plain: "不可入", yomi: "入るべからず", tr: "入ってはいけない", rule: "不可＋動詞 ＝ 〜してはいけない" },
 
     // === 疑問 (10) ===
